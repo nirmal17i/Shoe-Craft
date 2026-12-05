@@ -22,7 +22,12 @@ git push
 
 git push origin --delete main
 git branch main ca8f8ab
-braaaa - bruuuuuuuu
+
+origin = Old repository.
+second = New repository.
+git push origin ShoeCraft = Push to old repository.
+git push second ShoeCraft = Push to new repository.
+
 
 git branch | ForEach-Object {
     $branch = $_.Trim().TrimStart('*').Trim()

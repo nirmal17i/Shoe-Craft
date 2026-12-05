@@ -305,13 +305,6 @@
       "id": "edTl1hEurC8",
       "purchaseDate": "1 Dec 2026, 3:42 pm",
       "orderId": "SC6119973236"
-    },
-    {
-      "userId": "GjrnOPujfn",
-      "productId": "shoe002",
-      "quantity": 1,
-      "status": 1,
-      "id": "LfU9vaZbEpo"
     }
   ],
   "stockHistory": [
@@ -421,6 +414,14 @@
       "status": 1,
       "createdAt": "2026-11-16T04:01:10.054Z",
       "id": "VurGJnt2-0I"
+    },
+    {
+      "subject": "Poda Ellam",
+      "description": "HIHI",
+      "image": "",
+      "status": 1,
+      "createdAt": "2026-12-05T08:09:57.023Z",
+      "id": "HYX2NPIRO7U"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

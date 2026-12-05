@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { DB } from './components/Header'
+import { DB } from "./components/Header";
 import { useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -90,57 +90,60 @@ function Notification() {
     e.preventDefault();
     setError("");
 
+    // Validate required fields
     if (
       !notification.subject.trim() ||
-      !notification.description.trim() ||
-      !imageFile
+      !notification.description.trim()
     ) {
-      setError("Please fill all fields and select an image");
+      setError("Please enter the notification subject and description");
       return;
     }
 
     try {
       setLoading(true);
 
-      // STEP 1: Upload image
-      const formData = new FormData();
-      formData.append("image", imageFile);
+      let imagePath = "";
 
-      const uploadResponse = await fetch(
-        "http://localhost:3001/upload",
-        {
-          method: "POST",
-          body: formData,
+      // STEP 1: Upload image only if selected
+      if (imageFile) {
+        const formData = new FormData();
+        formData.append("image", imageFile);
+
+        const uploadResponse = await fetch(
+          "http://localhost:3001/upload",
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+
+        if (!uploadResponse.ok) {
+          throw new Error("Image upload failed");
         }
-      );
 
-      if (!uploadResponse.ok) {
-        throw new Error("Image upload failed");
+        const uploadData = await uploadResponse.json();
+
+        if (!uploadData.image) {
+          throw new Error("Image path not received from server");
+        }
+
+        imagePath = uploadData.image;
       }
 
-      const uploadData = await uploadResponse.json();
-
-      if (!uploadData.image) {
-        throw new Error("Image path not received from server");
-      }
-
-      // STEP 2: Save notification to JSON Server
-      const response = await fetch(
-        `${DB}/notifications`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            subject: notification.subject.trim(),
-            description: notification.description.trim(),
-            image: uploadData.image,
-            status: 1,
-            createdAt: new Date().toISOString(),
-          }),
-        }
-      );
+      // STEP 2: Save notification to database
+      const response = await fetch(`${DB}/notifications`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          subject: notification.subject.trim(),
+          description: notification.description.trim(),
+          image: imagePath,
+          status: 1,
+          createdAt: new Date().toISOString(),
+        }),
+      });
 
       if (!response.ok) {
         throw new Error("Unable to add notification");
@@ -148,7 +151,7 @@ function Notification() {
 
       const savedNotification = await response.json();
 
-      // STEP 3: Success popup
+      // STEP 3: Show success popup
       setAddedSubject(savedNotification.subject);
       setShowPopup(true);
 
@@ -178,6 +181,7 @@ function Notification() {
 
           <div>
             <div className="flex items-center gap-3">
+
               <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
                 <Bell size={25} />
               </div>
@@ -260,9 +264,6 @@ function Notification() {
                   </p>
                 </div>
 
-                {/* INFO */}
-                
-
               </div>
 
               {/* RIGHT SIDE */}
@@ -273,7 +274,7 @@ function Notification() {
                 </h2>
 
                 <label className="block text-sm font-semibold text-gray-700">
-                  Upload Notification Image *
+                  Upload Notification Image (Optional)
                 </label>
 
                 {/* IMAGE UPLOAD */}
@@ -300,6 +301,8 @@ function Notification() {
                         <p className="text-sm text-gray-400 mt-2">
                           PNG, JPG, WEBP (Max 5MB)
                         </p>
+
+                       
                       </>
                     )}
 
