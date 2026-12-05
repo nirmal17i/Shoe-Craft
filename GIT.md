@@ -23,3 +23,10 @@ git push
 git push origin --delete main
 git branch main ca8f8ab
 braaaa - bruuuuuuuu
+
+git branch | ForEach-Object {
+    $branch = $_.Trim().TrimStart('*').Trim()
+    if ($branch -ne "ShoeCraft") {
+        git branch -D $branch
+    }
+}
